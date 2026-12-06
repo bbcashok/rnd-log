@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { url, formatDate } from '../lib/url';
+
+interface Props {
+  entry: CollectionEntry<'entries'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+---
+<a class="card" href={url(`/entries/${entry.id}/`)}>
+  <div class="thumb">
+    <Image src={d.cover} alt={d.coverAlt} widths={[400, 640, 900]} sizes="(max-width: 1000px) 100vw, 380px" />
+  </div>
+  <div class="meta">
+    <span>{formatDate(d.date)}</span>
+    <span class={`status ${d.status}`}>{d.status}</span>
+  </div>
+  <h3>{d.title}</h3>
+  <p>{d.summary}</p>
+  <div class="tags">
+    {d.tags.map((t) => <span>{t}</span>)}
+  </div>
+</a>

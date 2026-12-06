@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import site from '../data/site.json';
+import { url, slugTag, formatDate } from '../lib/url';
+
+const all = (await getCollection('entries', (e) => !e.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const [latest, ...rest] = all;
+const tagCounts = new Map<string, number>();
+for (const e of all) for (const t of e.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.keys()].sort();
+---
+<Base>
+  <section class="intro">
+    <h1>{site.headline}</h1>
+    <p>{site.intro}</p>
+  </section>
+
+  <div class="filters">
+    <a class="chip on" href={url('/')}>all</a>
+    {tags.map((t) => <a class="chip" href={url(`/tags/${slugTag(t)}/`)}>{t}</a>)}
+  </div>
+
+  {latest && (
+    <section class="featured">
+      <a class="cover" href={url(`/entries/${latest.id}/`)}>
+        <Image src={latest.data.cover} alt={latest.data.coverAlt} widths={[800, 1200, 1600]} sizes="(max-width: 1000px) 100vw, 780px" loading="eager" />
+        <span class="badge">latest</span>
+      </a>
+      <div class="text">
+        <div class="meta">
+          <span>{formatDate(latest.data.date)}</span>
+          <span class={`status ${latest.data.status}`}>{latest.data.status}</span>
+        </div>
+        <h2><a href={url(`/entries/${latest.id}/`)}>{latest.data.title}</a></h2>
+        <p>{latest.data.summary}</p>
+        <div class="tags">
+          {latest.data.tags.map((t) => <a class="tag" href={url(`/tags/${slugTag(t)}/`)}>{t}</a>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="grid">
+      {rest.map((e) => <EntryCard entry={e} />)}
+    </section>
+  )}
+
+  {site.now && (
+    <div class="now">
+      <span class="k">now</span>
+      <span class="v">{site.now}</span>
+    </div>
+  )}
+</Base>

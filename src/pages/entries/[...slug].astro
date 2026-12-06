@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { url, slugTag, formatDate } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const all = await getCollection('entries', (e) => !e.data.draft);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+// Related: other entries sharing at least one tag, most overlap first.
+const related = all
+  .filter((e) => e.id !== entry.id)
+  .map((e) => ({ e, score: e.data.tags.filter((t) => d.tags.includes(t)).length }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || b.e.data.date.valueOf() - a.e.data.date.valueOf())
+  .slice(0, 4)
+  .map((x) => x.e);
+---
+<Base title={d.title} description={d.summary}>
+  <div class="entry-head">
+    <a class="back" href={url('/')}>&larr; index</a>
+    <div class="meta">
+      <span>{formatDate(d.date)}</span>
+      <span class={`status ${d.status}`}>{d.status}</span>
+      {d.tags.map((t) => <span>{t}</span>)}
+    </div>
+    <h1>{d.title}</h1>
+    <p class="lede">{d.summary}</p>
+  </div>
+
+  <figure class="hero">
+    <Image src={d.cover} alt={d.coverAlt} widths={[800, 1200, 1600]} sizes="(max-width: 1200px) 100vw, 1120px" loading="eager" />
+    {d.coverCaption && <figcaption>{d.coverCaption}</figcaption>}
+  </figure>
+
+  <div class="entry-body">
+    <article class="prose">
+      <Content />
+    </article>
+    <aside class="side">
+      <div>
+        <div class="k">status</div>
+        <div class="v"><span class={`status ${d.status}`}>{d.status}</span></div>
+      </div>
+      {d.updated && (
+        <div>
+          <div class="k">updated</div>
+          <div class="v">{formatDate(d.updated)}</div>
+        </div>
+      )}
+      {d.tools.length > 0 && (
+        <div>
+          <div class="k">tools</div>
+          <div class="v">{d.tools.join(', ')}</div>
+        </div>
+      )}
+      <div>
+        <div class="k">threads</div>
+        <div class="tags">
+          {d.tags.map((t) => <a class="tag" href={url(`/tags/${slugTag(t)}/`)}>{t}</a>)}
+        </div>
+      </div>
+      <div>
+        <div class="k">related</div>
+        {related.length > 0 ? (
+          <ul>
+            {related.map((r) => <li><a href={url(`/entries/${r.id}/`)}>{r.data.title}</a></li>)}
+          </ul>
+        ) : (
+          <div class="v" style="color: var(--faint)">more entries soon</div>
+        )}
+      </div>
+    </aside>
+  </div>
+</Base>

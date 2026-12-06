@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="About">
+  <h1 class="page-title">About</h1>
+  <div class="prose" style="max-width: 640px">
+    <p>
+      I'm {site.name}. This is a running log of research and development in animation and VFX, using Blender,
+      other open-source software, AI tools and MCP. Entries are added as the work happens, so they are not in a
+      fixed order and not all of them work out. Each one is marked with a status.
+    </p>
+    <p>
+      Where AI is part of the pipeline, the entry says what it did and what was done by hand.
+    </p>
+    <!-- Edit this page: src/pages/about.astro -->
+  </div>
+</Base>

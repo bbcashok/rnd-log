@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import { url, slugTag } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('entries', (e) => !e.data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  const names = new Map<string, string>();
+  for (const e of all) for (const t of e.data.tags) names.set(slugTag(t), t);
+  return [...names.entries()].map(([slug, name]) => ({
+    params: { tag: slug },
+    props: { name, entries: all.filter((e) => e.data.tags.some((t) => slugTag(t) === slug)) },
+  }));
+}
+
+const { name, entries } = Astro.props;
+---
+<Base title={`Thread: ${name}`}>
+  <h1 class="page-title"><a href={url('/tags/')} style="color: var(--muted)">Threads</a> / {name}</h1>
+  <section class="grid" style="padding-top: 16px">
+    {entries.map((e) => <EntryCard entry={e} />)}
+  </section>
+</Base>

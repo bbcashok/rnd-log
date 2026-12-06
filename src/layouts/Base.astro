@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import site from '../data/site.json';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.intro } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name} / ${site.label}`;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isIndex = path === base || path === '';
+const isThreads = path.startsWith(`${base}/tags`);
+const isAbout = path.startsWith(`${base}/about`);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href={url('/')}>
+          <Logo />
+          <span>{site.name}</span>
+          <span class="label">/ {site.label}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href={url('/')} aria-current={isIndex ? 'page' : undefined}>Index</a>
+          <a href={url('/tags/')} aria-current={isThreads ? 'page' : undefined}>Threads</a>
+          <a href={url('/about/')} aria-current={isAbout ? 'page' : undefined}>About</a>
+        </nav>
+      </header>
+      <slot />
+      <footer class="site-footer">
+        <span>{site.name}</span>
+        {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span></span>}
+      </footer>
+    </div>
+  </body>
+</html>
